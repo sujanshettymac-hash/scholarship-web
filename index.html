@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScholarSetu — Scholarship &amp; Government Scheme Eligibility Checker</title>
+  <meta name="description" content="Match students with eligible central and state government scholarships and welfare schemes based on academic, income, category, and domicile criteria." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">ScholarSetu</span>
+          <span class="brand-subtitle">Scholarship &amp; Welfare Eligibility Checker</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btnSavedDrawer" class="btn btn-ghost" aria-label="Open saved schemes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Saved</span>
+          <span id="savedCountBadge" class="count-pill">0</span>
+        </button>
+        <button type="button" id="btnPrintReport" class="btn btn-outline">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Print Report</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero & Live Metrics -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">Transparent Rule-Based Matching</div>
+          <h1>Find every scholarship &amp; government welfare scheme you qualify for.</h1>
+          <p>Enter your academic background, family income, social category, and state domicile. Our matching engine evaluates Central, AICTE, UGC, and State welfare criteria in real time—showing exact eligibility reasoning and required documents.</p>
+        </div>
+
+        <div class="kpi-grid" aria-label="Eligibility summary metrics">
+          <div class="kpi-card kpi-eligible">
+            <span class="kpi-label">Eligible Matches</span>
+            <strong id="kpiEligible" class="kpi-value">0</strong>
+            <span class="kpi-foot">All criteria satisfied</span>
+          </div>
+          <div class="kpi-card kpi-near">
+            <span class="kpi-label">Near Matches</span>
+            <strong id="kpiNear" class="kpi-value">0</strong>
+            <span class="kpi-foot">Close / needs verification</span>
+          </div>
+          <div class="kpi-card kpi-benefit">
+            <span class="kpi-label">Est. Annual Aid</span>
+            <strong id="kpiBenefit" class="kpi-value">₹0</strong>
+            <span class="kpi-foot">Combined eligible value</span>
+          </div>
+          <div class="kpi-card kpi-total">
+            <span class="kpi-label">Schemes Indexed</span>
+            <strong id="kpiTotal" class="kpi-value">0</strong>
+            <span class="kpi-foot">Central, State &amp; Welfare</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Persona Presets -->
+      <div class="presets-bar">
+        <span class="presets-label">Try a sample student profile:</span>
+        <div class="presets-list" id="presetButtons">
+          <button type="button" class="preset-chip" data-preset="btech_girl">1st-Yr B.Tech Girl (OBC, ₹2.2L)</button>
+          <button type="button" class="preset-chip" data-preset="sc_maharashtra">Post-Matric SC (Maharashtra)</button>
+          <button type="button" class="preset-chip" data-preset="science_topper">Class 12 Science Topper (94%)</button>
+          <button type="button" class="preset-chip" data-preset="pwd_diploma">PwD Diploma Student (₹1.8L)</button>
+          <button type="button" class="preset-chip" data-preset="worker_school">Class 10 Worker Ward (Karnataka)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="container workspace">
+    <!-- Left Column: Student Eligibility Profile Form -->
+    <aside class="profile-panel" aria-label="Student Eligibility Criteria Form">
+      <div class="panel-header">
+        <div>
+          <h2>Student Profile</h2>
+          <p>Update criteria to match schemes live</p>
+        </div>
+        <button type="button" id="btnResetProfile" class="btn-text">Reset</button>
+      </div>
+
+      <form id="profileForm" class="profile-form" novalidate>
+        <!-- Education Level -->
+        <div class="form-group">
+          <label for="inputLevel">Current Education Level</label>
+          <select id="inputLevel" name="level">
+            <option value="class9_10">Class 9–10 (Pre-Matric)</option>
+            <option value="class11_12">Class 11–12 (Higher Secondary)</option>
+            <option value="diploma">Diploma / ITI / Polytechnic</option>
+            <option value="ug" selected>Undergraduate (B.A. / B.Sc. / B.Tech / MBBS)</option>
+            <option value="pg">Postgraduate (M.A. / M.Sc. / M.Tech / MBA)</option>
+            <option value="phd">PhD / Doctoral Research</option>
+          </select>
+        </div>
+
+        <!-- Field of Study -->
+        <div class="form-group">
+          <label for="inputStream">Field of Study / Stream</label>
+          <select id="inputStream" name="stream">
+            <option value="engineering" selected>Engineering &amp; Technology</option>
+            <option value="medical">Medical &amp; Allied Health</option>
+            <option value="science">Natural &amp; Basic Sciences</option>
+            <option value="arts">Arts, Humanities &amp; Commerce</option>
+            <option value="vocational">Vocational / Skill / ITI</option>
+            <option value="any">General / School (All Subjects)</option>
+          </select>
+        </div>
+
+        <!-- Annual Family Income -->
+        <div class="form-group">
+          <div class="label-row">
+            <label for="inputIncome">Annual Family Income (₹)</label>
+            <span id="incomeDisplay" class="live-value">₹2,20,000</span>
+          </div>
+          <input type="range" id="inputIncomeRange" min="0" max="1200000" step="10000" value="220000" aria-label="Annual family income slider" />
+          <div class="income-input-row">
+            <span class="currency-prefix">₹</span>
+            <input type="number" id="inputIncome" name="income" min="0" max="10000000" step="5000" value="220000" />
+          </div>
+          <div class="quick-brackets" aria-label="Quick income brackets">
+            <button type="button" class="bracket-btn" data-income="100000">≤ ₹1L</button>
+            <button type="button" class="bracket-btn" data-income="250000">≤ ₹2.5L</button>
+            <button type="button" class="bracket-btn" data-income="450000">≤ ₹4.5L</button>
+            <button type="button" class="bracket-btn" data-income="800000">≤ ₹8L</button>
+          </div>
+        </div>
+
+        <!-- Previous Exam Percentage -->
+        <div class="form-group">
+          <div class="label-row">
+            <label for="inputMarks">Previous Exam Marks (%)</label>
+            <span id="marksDisplay" class="live-value">78%</span>
+          </div>
+          <input type="range" id="inputMarksRange" min="35" max="100" step="1" value="78" aria-label="Previous exam marks slider" />
+          <input type="number" id="inputMarks" name="marks" min="0" max="100" step="0.5" value="78" aria-label="Previous exam marks percentage" />
+        </div>
+
+        <!-- Social Category -->
+        <div class="form-group">
+          <label for="inputCategory">Social Category</label>
+          <select id="inputCategory" name="category">
+            <option value="general">General / Unreserved</option>
+            <option value="obc" selected>OBC (Non-Creamy Layer)</option>
+            <option value="sc">Scheduled Caste (SC)</option>
+            <option value="st">Scheduled Tribe (ST)</option>
+            <option value="ews">Economically Weaker Section (EWS)</option>
+            <option value="minority">Notified Minority (Muslim/Christian/Sikh/Buddhist/Jain/Parsi)</option>
+          </select>
+        </div>
+
+        <!-- Gender -->
+        <div class="form-group">
+          <span class="field-label">Gender</span>
+          <div class="segmented-group" role="radiogroup" aria-label="Gender">
+            <label class="segment-option">
+              <input type="radio" name="gender" value="female" checked />
+              <span>Female</span>
+            </label>
+            <label class="segment-option">
+              <input type="radio" name="gender" value="male" />
+              <span>Male</span>
+            </label>
+            <label class="segment-option">
+              <input type="radio" name="gender" value="other" />
+              <span>Other</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- State / Domicile -->
+        <div class="form-group">
+          <label for="inputState">Domicile State / Region</label>
+          <select id="inputState" name="state">
+            <option value="All India">All India (Central Schemes Only)</option>
+            <option value="Maharashtra" selected>Maharashtra</option>
+            <option value="Karnataka">Karnataka</option>
+            <option value="Tamil Nadu">Tamil Nadu</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="West Bengal">West Bengal</option>
+            <option value="Delhi">Delhi NCR</option>
+            <option value="Gujarat">Gujarat</option>
+            <option value="Rajasthan">Rajasthan</option>
+            <option value="Kerala">Kerala</option>
+            <option value="Bihar">Bihar</option>
+            <option value="Other State">Other State / UT</option>
+          </select>
+        </div>
+
+        <!-- Institution Type -->
+        <div class="form-group">
+          <label for="inputInstitution">Institution Type</label>
+          <select id="inputInstitution" name="institutionType">
+            <option value="govt" selected>Government / Government-Aided</option>
+            <option value="private">Private / Self-Financed</option>
+            <option value="premier">Premier National Institute (IIT / NIT / AIIMS / Central Univ)</option>
+          </select>
+        </div>
+
+        <!-- Special Welfare Conditions -->
+        <div class="form-group">
+          <span class="field-label">Special Welfare Criteria</span>
+          <div class="checkbox-stack">
+            <label class="check-item">
+              <input type="checkbox" id="chkPwd" name="isPwd" />
+              <span>Person with Benchmark Disability (PwD ≥ 40%)</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkSingleGirl" name="isSingleGirl" />
+              <span>Single Girl Child in Family</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkFirstGen" name="isFirstGen" />
+              <span>First-Generation College Student</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkHosteller" name="isHosteller" />
+              <span>Living in Hostel / Outstation PG</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkWorkerParent" name="isWorkerParent" />
+              <span>Parent is Construction / Agri / e-Shram Worker</span>
+            </label>
+          </div>
+        </div>
+      </form>
+    </aside>
+
+    <!-- Right Column: Matched Schemes & Controls -->
+    <section class="results-panel" aria-label="Matched Scholarships and Welfare Schemes">
+      <!-- Print-only Header Summary -->
+      <div class="print-summary" id="printSummary"></div>
+
+      <!-- Filter & Sort Toolbar -->
+      <div class="toolbar">
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="searchInput" placeholder="Search scheme name, ministry, or keyword..." aria-label="Search schemes" />
+        </div>
+
+        <div class="toolbar-controls">
+          <select id="filterCategory" aria-label="Filter by scheme category">
+            <option value="all">All Categories</option>
+            <option value="Merit-cum-Means">Merit-cum-Means</option>
+            <option value="Social Welfare">Social Welfare</option>
+            <option value="Women & Technical">Women &amp; Technical</option>
+            <option value="Technical & STEM">Technical &amp; STEM</option>
+            <option value="Disability Welfare">Disability Welfare</option>
+            <option value="Minority Welfare">Minority Welfare</option>
+            <option value="State Welfare">State Welfare</option>
+            <option value="Hostel & Living Support">Hostel &amp; Living Support</option>
+            <option value="Worker & Farmer Welfare">Worker &amp; Farmer Welfare</option>
+          </select>
+
+          <select id="sortSelect" aria-label="Sort schemes">
+            <option value="best">Sort: Best Match</option>
+            <option value="benefit">Sort: Highest Annual Benefit</option>
+            <option value="deadline">Sort: Nearest Deadline</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Status Tabs -->
+      <div class="status-tabs" role="tablist" aria-label="Filter by eligibility status">
+        <button type="button" class="tab-btn active" data-status="eligible_and_near" role="tab" aria-selected="true">
+          Eligible &amp; Near Matches <span id="tabCountMatched" class="tab-count">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-status="eligible" role="tab" aria-selected="false">
+          Strictly Eligible <span id="tabCountEligible" class="tab-count">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-status="all" role="tab" aria-selected="false">
+          All Schemes <span id="tabCountAll" class="tab-count">0</span>
+        </button>
+      </div>
+
+      <!-- Active Profile Chips -->
+      <div id="activeProfileSummary" class="active-chips" aria-label="Active profile summary"></div>
+
+      <!-- Scheme Cards Container -->
+      <div id="resultsContainer" class="results-grid" aria-live="polite"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <h3>No schemes match the current filters</h3>
+        <p>Try switching to <strong>All Schemes</strong> to inspect which criteria blocked eligibility, or clear your search filter.</p>
+        <button type="button" id="btnShowAllFromEmpty" class="btn btn-primary">Show All Schemes</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Comparison Tray -->
+  <div id="compareTray" class="compare-tray hidden" role="region" aria-label="Scheme comparison tray">
+    <div class="container compare-tray-inner">
+      <div class="compare-tray-left">
+        <span class="compare-label">Compare Schemes (<span id="compareCount">0</span>/3):</span>
+        <div id="compareChips" class="compare-chips"></div>
+      </div>
+      <div class="compare-tray-actions">
+        <button type="button" id="btnClearCompare" class="btn btn-ghost btn-sm">Clear</button>
+        <button type="button" id="btnOpenCompare" class="btn btn-primary btn-sm" disabled>Compare Side-by-Side</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scheme Detail & Document Checklist Modal -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <div id="modalBadges" class="modal-badges"></div>
+          <h2 id="modalTitle">Scheme Title</h2>
+          <p id="modalProvider" class="modal-subtitle"></p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="detailModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" id="modalSaveBtn" class="btn btn-outline">Save Scheme</button>
+        <a id="modalPortalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          Visit Official Portal
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparison Modal -->
+  <div id="compareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header">
+        <div>
+          <h2 id="compareModalTitle">Side-by-Side Scheme Comparison</h2>
+          <p class="modal-subtitle">Compare benefits, caps, documents, and deadlines across shortlisted schemes</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="compareModal" aria-label="Close comparison modal">&times;</button>
+      </div>
+      <div id="compareModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Saved Schemes Drawer Modal -->
+  <div id="savedModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="savedModalTitle">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div>
+          <h2 id="savedModalTitle">Saved Scholarships &amp; Schemes</h2>
+          <p class="modal-subtitle">Your bookmarked schemes (stored locally in this browser)</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="savedModal" aria-label="Close saved schemes">&times;</button>
+      </div>
+      <div id="savedModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Disclaimer:</strong> ScholarSetu is an informational eligibility estimator. Scheme rules, income ceilings, and deadlines are subject to official yearly notifications on the National Scholarship Portal (NSP) and respective State/Ministry portals. Always verify final guidelines before applying.
+      </p>
+    </div>
+  </footer>
+
+  <script defer src="data/schemes.js"></script>
+  <script defer src="js/matcher.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
